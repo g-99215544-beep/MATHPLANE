@@ -1,6 +1,7 @@
 function initGame(){
   player=new Player();enemies=[];pBullets=[];eBullets=[];particles=[];crystals=[];laserBeams=[];
   bossRef=null;score=0;combo=1;comboTimer=0;frame=0;
+  chainLightnings=[];drones=[];novaBombs=[];voidSingularities=[];
   initStars();startWave(1);state=ST.PLAYING;
 }
 function endGame(){ state=ST.GAMEOVER; }
@@ -26,6 +27,10 @@ function update(){
   particles.forEach(p=>p.update());particles=particles.filter(p=>p.life>0);
   crystals.forEach(c=>c.update());crystals=crystals.filter(c=>!c.dead);
   laserBeams.forEach(l=>l.update());laserBeams=laserBeams.filter(l=>l.life>0);
+  chainLightnings.forEach(c=>c.update());chainLightnings=chainLightnings.filter(c=>c.life>0);
+  drones.forEach(d=>d.update());
+  novaBombs.forEach(b=>b.update());novaBombs=novaBombs.filter(b=>!b.dead);
+  voidSingularities.forEach(v=>v.update());voidSingularities=voidSingularities.filter(v=>!v.dead);
 
   pBullets.forEach(b=>{
     enemies.forEach(e=>{
@@ -52,6 +57,10 @@ function draw(){
   if(state===ST.GAMEOVER){particles.forEach(p=>p.draw());drawGameOver();return;}
   if(state===ST.VICTORY){particles.forEach(p=>p.draw());drawVictory();return;}
   laserBeams.forEach(l=>l.draw());
+  chainLightnings.forEach(c=>c.draw());
+  novaBombs.forEach(b=>b.draw());
+  voidSingularities.forEach(v=>v.draw());
+  drones.forEach(d=>d.draw());
   particles.forEach(p=>p.draw());
   crystals.forEach(c=>c.draw());
   enemies.forEach(e=>e.draw());

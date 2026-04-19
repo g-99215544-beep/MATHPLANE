@@ -9,6 +9,10 @@ class Player{
     this.pierce=false;this.homing=false;this.explosive=false;
     this.laserLevel=0;
     this.laserFt=0;this.laserRate=75;
+    this.chainLightningLevel=0; this.chainLightningFt=0; this.chainLightningRate=80;
+    this.droneLevel=0;
+    this.novaBombLevel=0; this.novaBombFt=0; this.novaBombRate=250;
+    this.voidSingularityLevel=0; this.voidSingularityFt=0; this.voidSingularityRate=320;
     this.upgrades=[];this.trail=[];
     this.exp=0;this.level=1;this.expToNext=expRequired(1);
   }
@@ -30,6 +34,9 @@ class Player{
       this.laserFt--;
       if(this.laserFt<=0){ this.fireLaser(); this.laserFt=this.laserRate; }
     }
+    if(this.chainLightningLevel>0){ this.chainLightningFt--; if(this.chainLightningFt<=0){this.fireChainLightning();this.chainLightningFt=this.chainLightningRate;} }
+    if(this.novaBombLevel>0){ this.novaBombFt--; if(this.novaBombFt<=0){this.fireNovaBomb();this.novaBombFt=this.novaBombRate;} }
+    if(this.voidSingularityLevel>0){ this.voidSingularityFt--; if(this.voidSingularityFt<=0){this.fireVoidSingularity();this.voidSingularityFt=this.voidSingularityRate;} }
     if(this.invt>0) this.invt--;
   }
   shoot(){
@@ -44,6 +51,34 @@ class Player{
     snd('laser');
     laserBeams.push(new LaserBeam(this.x, this.laserLevel, this.dmg*2.5));
     burst(this.x,this.y-20,'#ffee44',10);
+  }
+  fireChainLightning(){
+    const jumps=this.chainLightningLevel+1; // lv1=2 jumps, lv5=6 jumps
+    const dmg=this.dmg*1.3, range=170;
+    const pts=[{x:this.x,y:this.y}];
+    const hit=new Set();
+    let cur={x:this.x,y:this.y};
+    for(let j=0;j<jumps;j++){
+      let ne=null,nd=range;
+      enemies.forEach(e=>{if(hit.has(e))return;const d=Math.hypot(e.x-cur.x,e.y-cur.y);if(d<nd){nd=d;ne=e;}});
+      if(!ne&&bossRef&&!bossRef.entering&&!hit.has(bossRef)){const d=Math.hypot(bossRef.x-cur.x,bossRef.y-cur.y);if(d<nd)ne=bossRef;}
+      if(!ne)break;
+      ne.takeDmg(dmg);hit.add(ne);pts.push({x:ne.x,y:ne.y});cur=ne;
+    }
+    if(pts.length>1){chainLightnings.push(new ChainLightning(pts));snd('chain');}
+  }
+  fireNovaBomb(){
+    const count=this.novaBombLevel<=2?1:this.novaBombLevel<=4?2:3;
+    const spread=40;
+    for(let i=0;i<count;i++){
+      const ox=count===1?0:(i-(count-1)/2)*spread;
+      novaBombs.push(new NovaBomb(this.x+ox,this.y-20,this.novaBombLevel,this.dmg));
+    }
+    snd('nova');
+  }
+  fireVoidSingularity(){
+    voidSingularities.push(new VoidSingularity(this.x,this.y-24,this.voidSingularityLevel,this.dmg));
+    snd('void');
   }
   hit(){
     if(this.invt>0) return;

@@ -17,6 +17,7 @@ let touchActive=false, touchX=W/2, touchY=H*0.75;
 let mouseX=W/2, mouseY=H*0.75;
 
 let player, enemies, pBullets, eBullets, particles, crystals, laserBeams, stars;
+let chainLightnings=[], drones=[], novaBombs=[], voidSingularities=[];
 let wave=1, score=0, combo=1, comboTimer=0, frame=0;
 let upgradeChoices=[], hoveredCard=-1;
 let bossRef=null;

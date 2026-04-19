@@ -41,6 +41,10 @@ function drawUpgrade(){
       ctx.font='9px monospace';ctx.fillStyle='rgba(255,240,150,.7)';
       ctx.fillText(`Laser: ${player.laserLevel===0?'TIADA':player.laserLevel} → ${lvAfter}`,0,CH/2-32);
     }
+    if(u.id==='chain'){ ctx.font='9px monospace';ctx.fillStyle='rgba(100,180,255,.7)';ctx.fillText(`Jumps: ${player.chainLightningLevel+1} → ${player.chainLightningLevel+2}`,0,CH/2-32); }
+    if(u.id==='drone'){ ctx.font='9px monospace';ctx.fillStyle='rgba(0,200,255,.7)';ctx.fillText(`Drones: ${player.droneLevel} → ${player.droneLevel+1}`,0,CH/2-32); }
+    if(u.id==='nova'){ ctx.font='9px monospace';ctx.fillStyle='rgba(255,120,0,.7)';const c=player.novaBombLevel<=1?1:player.novaBombLevel<=3?2:3;const c2=player.novaBombLevel+1<=2?1:player.novaBombLevel+1<=4?2:3;ctx.fillText(`Bombs: ${c} → ${c2===c?c+' (bigger)':c2}`,0,CH/2-32); }
+    if(u.id==='void'){ ctx.font='9px monospace';ctx.fillStyle='rgba(180,100,255,.7)';ctx.fillText(`Pull radius: ${65+(player.voidSingularityLevel)*22}px → ${65+(player.voidSingularityLevel+1)*22}px`,0,CH/2-32); }
     if(hov){ctx.font='bold 11px monospace';ctx.fillStyle=u.col;ctx.shadowBlur=12;ctx.shadowColor=u.col;ctx.fillText('[ PILIH ]',0,CH/2-16);}
     ctx.restore();
   });
@@ -74,6 +78,20 @@ function drawHUD(){
     ctx.fillStyle=laserPct>=1?'#ffee44':'rgba(200,180,80,.6)';
     ctx.fillText(`⚡ Laser Lv${player.laserLevel} ${laserPct>=1?'[READY]':'['+Math.floor(laserPct*100)+'%]'}`,bx+42,by+bh+26);
   }
+  // New weapon cooldown indicators
+  ctx.font='10px monospace'; ctx.shadowBlur=0;
+  let wi=0;
+  function weaponBar(label,ft,rate,col){
+    const pct=ft>0?1-ft/rate:1;
+    const ready=pct>=1;
+    ctx.fillStyle=ready?col:'rgba(100,100,120,.5)';
+    ctx.fillText(`${label} ${ready?'[READY]':'['+Math.floor(pct*100)+'%]'}`,bx,by+bh+26+13*wi);
+    wi++;
+  }
+  if(player.chainLightningLevel>0) weaponBar(`⚡Lv${player.chainLightningLevel}`,player.chainLightningFt,player.chainLightningRate,'#44aaff');
+  if(player.droneLevel>0){ ctx.fillStyle='#00ccff';ctx.fillText(`🔵×${player.droneLevel} drones`,bx,by+bh+26+13*wi);wi++; }
+  if(player.novaBombLevel>0) weaponBar(`💣Lv${player.novaBombLevel}`,player.novaBombFt,player.novaBombRate,'#ff6600');
+  if(player.voidSingularityLevel>0) weaponBar(`🔮Lv${player.voidSingularityLevel}`,player.voidSingularityFt,player.voidSingularityRate,'#cc66ff');
   if(crystals.length>0){ctx.textAlign='right';ctx.font='11px monospace';ctx.fillStyle='#44ffdd';ctx.shadowColor='#44ffdd';ctx.shadowBlur=8;ctx.fillText(`◆ ×${crystals.length}`,W-10,50);ctx.textAlign='left';}
   if(comboTimer>0&&combo>2){ctx.save();ctx.globalAlpha=Math.min(1,comboTimer/25);ctx.textAlign='center';ctx.font=`bold ${Math.min(32,18+combo)}px monospace`;ctx.fillStyle='#ffff44';ctx.shadowColor='#ffff00';ctx.shadowBlur=20;ctx.fillText(`×${combo} COMBO!`,W/2,H/2-60);ctx.textAlign='left';ctx.globalAlpha=1;ctx.restore();}
   if(player.upgrades.length>0){ctx.font='13px serif';ctx.fillStyle='rgba(255,255,255,.4)';ctx.shadowBlur=0;ctx.fillText([...new Set(player.upgrades)].map(id=>UPGRADES.find(u=>u.id===id)?.icon||'?').join(' '),8,H-10);}

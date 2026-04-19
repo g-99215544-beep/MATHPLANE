@@ -16,6 +16,9 @@ function snd(type){
       boss:    ['sawtooth',450,  40,.3, 1.2],
       shield:  ['sine',    500,1200,.18,.2 ],
       victory: ['sine',    600,2400,.3, .8 ],
+      chain:   ['square',  900,1800,.1, .12],
+      nova:    ['sawtooth',300, 80, .28,.4 ],
+      void:    ['sine',    150, 60, .3, .9 ],
     };
     const [tp,f1,f2,vol,dur]=P[type]||P.shoot;
     o.type=tp;
