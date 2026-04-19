@@ -1,0 +1,43 @@
+const RARITY = { common:'#aaaaaa', rare:'#4488ff', epic:'#cc44ff', legendary:'#ffaa00' };
+const RARITY_WEIGHT = { common:55, rare:30, epic:12, legendary:3 };
+const RARITY_LABEL = { common:'COMMON', rare:'RARE', epic:'EPIC', legendary:'LEGENDARY ✦' };
+
+const UPGRADES = [
+  { id:'p1',  name:'+1 Projectile',  desc:'Add 1 more bullet per shot',           icon:'◆',  rarity:'common',    col:RARITY.common,
+    apply:p=>{ p.projectiles+=1; } },
+  { id:'p2',  name:'+2 Projectiles', desc:'Add 2 more bullets per shot',          icon:'◆◆', rarity:'rare',      col:RARITY.rare,
+    apply:p=>{ p.projectiles+=2; } },
+  { id:'p3',  name:'+3 Projectiles', desc:'Add 3 more bullets per shot',          icon:'◆◆◆',rarity:'epic',      col:RARITY.epic,
+    apply:p=>{ p.projectiles+=3; } },
+  { id:'p5',  name:'+5 Projectiles', desc:'Add 5 more bullets per shot!',         icon:'★',   rarity:'legendary', col:RARITY.legendary,
+    apply:p=>{ p.projectiles+=5; } },
+
+  { id:'laser',name:'Laser Cannon',  desc:()=>`${player&&player.laserLevel>0?'Laser Level '+player.laserLevel+' → '+(player.laserLevel+1):'Unlock Laser!'}  Fires ${player&&player.laserLevel>0?player.laserLevel+1:1}× instant beam`,
+    icon:'⚡',  rarity:'rare', col:'#ffee44',
+    canShow:()=> !player || player.laserLevel<5,
+    apply:p=>{ p.laserLevel=Math.min(5,p.laserLevel+1); p.laserFt=0; } },
+
+  { id:'rfire',name:'Rapid Fire',    desc:'Fire rate +45%',      icon:'⚡', rarity:'common', col:RARITY.common,  apply:p=>{ p.fireRate=Math.max(6,Math.floor(p.fireRate*.6)); } },
+  { id:'core', name:'Power Core',    desc:'Bullet damage +70%',  icon:'◈',  rarity:'rare',   col:RARITY.rare,    apply:p=>{ p.dmg=Math.floor(p.dmg*1.7); } },
+  { id:'burn', name:'Afterburner',   desc:'Move speed +35%',     icon:'▶▶', rarity:'common', col:RARITY.common,  apply:p=>{ p.speed=Math.min(14,p.speed*1.35); } },
+  { id:'shld', name:'Energy Shield', desc:'Absorbs 1 hit (stackable)',icon:'◎',rarity:'common',col:RARITY.common, apply:p=>{ p.shield+=1; } },
+  { id:'prc',  name:'Piercing Rounds',desc:'Bullets pierce all enemies',icon:'→→',rarity:'epic',col:RARITY.epic, apply:p=>{ p.pierce=true; } },
+  { id:'hmg',  name:'Homing Missiles',desc:'Bullets track nearest enemy',icon:'⊛',rarity:'epic',col:RARITY.epic, apply:p=>{ p.homing=true; } },
+  { id:'hp1',  name:'Repair Kit',    desc:'Restore 1 HP',        icon:'♥',  rarity:'common', col:RARITY.common,  apply:p=>{ p.hp=Math.min(p.maxHp,p.hp+1); } },
+  { id:'mxhp', name:'Reinforced Hull',desc:'+1 Max HP & restore 1 HP',icon:'❤',rarity:'rare',col:RARITY.rare,   apply:p=>{ p.maxHp++;p.hp=Math.min(p.maxHp,p.hp+2); } },
+  { id:'expup',name:'Explosive Rounds',desc:'Bullets explode on impact',icon:'💥',rarity:'epic',col:RARITY.epic, apply:p=>{ p.explosive=true; } },
+];
+
+function pickUpgrades(){
+  const pool=UPGRADES.filter(u=>!u.canShow||u.canShow());
+  const weighted=[];
+  pool.forEach(u=>{ const w=RARITY_WEIGHT[u.rarity]||20; for(let i=0;i<w;i++) weighted.push(u); });
+  const chosen=[];const seen=new Set();
+  for(let tries=0;tries<200&&chosen.length<3;tries++){
+    const u=weighted[Math.floor(Math.random()*weighted.length)];
+    if(!seen.has(u.id)){seen.add(u.id);chosen.push(u);}
+  }
+  return chosen;
+}
+
+function applyUpgrade(u){ u.apply(player); player.upgrades.push(u.id); snd('upgrade'); state=ST.PLAYING; }
