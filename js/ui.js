@@ -157,10 +157,24 @@ function drawStageClear(){
   const sm=Math.pow(3,stage-1).toFixed(0);
   const sp=(Math.pow(1.5,stage-1)*100).toFixed(0);
   ctx.fillText(`Musuh: ${sm}× HP  •  ${sp}% speed`,W/2,H/2-20);
-  if(stage>=2) ctx.fillText('⚡ Chain Lightning tersedia!',W/2,H/2+8);
-  if(stage>=3) ctx.fillText('🔵 Orbit Drone tersedia!',W/2,H/2+26);
-  if(stage>=4) ctx.fillText('💣 Nova Bomb tersedia!',W/2,H/2+44);
-  if(stage>=5) ctx.fillText('🔮 Void Singularity tersedia!',W/2,H/2+62);
+  // New weapon unlocks
+  const unlocks=[];
+  if(stage===2)unlocks.push('⚡ Chain Lightning tersedia!');
+  if(stage===3)unlocks.push('🔵 Orbit Drone tersedia!');
+  if(stage===4)unlocks.push('💣 Nova Bomb tersedia!');
+  if(stage===5)unlocks.push('🔮 Void Singularity tersedia!');
+  ctx.fillStyle='rgba(100,255,200,.8)';
+  unlocks.forEach((t,i)=>ctx.fillText(t,W/2,H/2+8+i*18));
+  // Boss mechanic warnings
+  const warn=[];
+  if(stage===2)warn.push('⚠ Boss: Peluru homing baru!');
+  if(stage===3)warn.push('⚠ Boss: Dash + spawn minion!');
+  if(stage===4)warn.push('⚠ Boss: Perisai tak boleh ditembak!');
+  if(stage===5)warn.push('⚠ Boss: FRENZY MODE — semua serangan!');
+  if(stage>5)warn.push(`⚠ Boss: Semua serangan × lebih laju!`);
+  ctx.fillStyle='rgba(255,200,100,.8)';
+  const warnY=H/2+8+(unlocks.length*18)+8;
+  warn.forEach((t,i)=>ctx.fillText(t,W/2,warnY+i*18));
   ctx.fillStyle='rgba(200,255,240,.5)';
   ctx.fillText(`Skor: ${score.toLocaleString()}`,W/2,H/2+90);
   const remain=Math.max(0,Math.ceil((240-stageClearTimer)/60));
