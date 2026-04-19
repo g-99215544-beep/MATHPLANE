@@ -5,6 +5,13 @@ function waveData(w){
   return{count:Math.min(5+Math.floor(w*1.6),20),interval:Math.max(22,65-w*3),types};
 }
 function startWave(w){ wave=w;waveConfig=waveData(w);waveSpawned=0;waveSpawnTimer=80;waveComplete=false;bossRef=null;snd('levelup'); }
+function nextStage(){
+  score+=8000*stage;
+  snd('victory');
+  state=ST.STAGECLEAR;
+  stageClearTimer=0;
+  // auto-resume after 4 seconds (handled in game.js update)
+}
 function checkWave(){
   if(waveComplete)return;
   if(wave>MAX_WAVE)return;

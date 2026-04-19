@@ -1,6 +1,6 @@
 function initGame(){
   player=new Player();enemies=[];pBullets=[];eBullets=[];particles=[];crystals=[];laserBeams=[];
-  bossRef=null;score=0;combo=1;comboTimer=0;frame=0;
+  bossRef=null;score=0;combo=1;comboTimer=0;frame=0;stage=1;stageClearTimer=0;
   chainLightnings=[];drones=[];novaBombs=[];voidSingularities=[];
   initStars();startWave(1);state=ST.PLAYING;
 }
@@ -10,6 +10,11 @@ function rOv(ax,ay,aw,ah,bx,by,bw,bh){ return Math.abs(ax-bx)<(aw+bw)/2&&Math.ab
 // ── UPDATE ──
 function update(){
   frame++;updateStars();
+  if(state===ST.STAGECLEAR){
+    stageClearTimer++;
+    if(stageClearTimer>=240){ stage++; startWave(1); state=ST.PLAYING; }
+    return;
+  }
   if(state!==ST.PLAYING)return;
   player.update();
   if(comboTimer>0){comboTimer--;if(comboTimer<=0)combo=1;}
@@ -56,6 +61,7 @@ function draw(){
   if(state===ST.TITLE){drawTitle();return;}
   if(state===ST.GAMEOVER){particles.forEach(p=>p.draw());drawGameOver();return;}
   if(state===ST.VICTORY){particles.forEach(p=>p.draw());drawVictory();return;}
+  if(state===ST.STAGECLEAR){particles.forEach(p=>p.draw());drawStageClear();return;}
   laserBeams.forEach(l=>l.draw());
   chainLightnings.forEach(c=>c.draw());
   novaBombs.forEach(b=>b.draw());

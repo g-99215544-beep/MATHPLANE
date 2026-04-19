@@ -41,6 +41,7 @@ function drawUpgrade(){
       ctx.font='9px monospace';ctx.fillStyle='rgba(255,240,150,.7)';
       ctx.fillText(`Laser: ${player.laserLevel===0?'TIADA':player.laserLevel} → ${lvAfter}`,0,CH/2-32);
     }
+    if(u.id==='hmg'){ ctx.font='9px monospace';ctx.fillStyle='rgba(255,150,255,.7)';ctx.fillText(`Homing: Lv${player.homingLevel} → Lv${player.homingLevel+1}${player.homingLevel>=4?' (BOOMERANG!)':''}`,0,CH/2-32); }
     if(u.id==='chain'){ ctx.font='9px monospace';ctx.fillStyle='rgba(100,180,255,.7)';ctx.fillText(`Jumps: ${player.chainLightningLevel+1} → ${player.chainLightningLevel+2}`,0,CH/2-32); }
     if(u.id==='drone'){ ctx.font='9px monospace';ctx.fillStyle='rgba(0,200,255,.7)';ctx.fillText(`Drones: ${player.droneLevel} → ${player.droneLevel+1}`,0,CH/2-32); }
     if(u.id==='nova'){ ctx.font='9px monospace';ctx.fillStyle='rgba(255,120,0,.7)';const c=player.novaBombLevel<=1?1:player.novaBombLevel<=3?2:3;const c2=player.novaBombLevel+1<=2?1:player.novaBombLevel+1<=4?2:3;ctx.fillText(`Bombs: ${c} → ${c2===c?c+' (bigger)':c2}`,0,CH/2-32); }
@@ -60,7 +61,7 @@ function drawHUD(){
   const isBoss=wave>MAX_WAVE&&bossRef&&!bossRef.dead;
   ctx.fillStyle=isBoss?'#ff44ff':'#aaeeff';ctx.shadowColor=isBoss?'#ff00ff':'#00ffff';ctx.shadowBlur=isBoss?18:8;
   ctx.font='bold 15px monospace';
-  ctx.fillText(isBoss?'⚠ BOSS TERAKHIR ⚠':`OMBAK ${Math.min(wave,MAX_WAVE)} / ${MAX_WAVE}`,W/2,28);
+  ctx.fillText(isBoss?`⚠ STAGE ${stage} BOSS ⚠`:`STAGE ${stage}  —  OMBAK ${Math.min(wave,MAX_WAVE)} / ${MAX_WAVE}`,W/2,28);
   ctx.textAlign='left';
   for(let i=0;i<player.maxHp;i++){ctx.font='20px monospace';ctx.fillStyle=i<player.hp?'#ff3355':'#2a0010';ctx.shadowColor='#ff3355';ctx.shadowBlur=i<player.hp?12:0;ctx.fillText('♥',W-28-i*25,28);}
   for(let i=0;i<player.shield;i++){ctx.font='16px monospace';ctx.fillStyle='#00ccff';ctx.shadowColor='#00ccff';ctx.shadowBlur=10;ctx.fillText('◎',W-28-i*22,50);}
@@ -120,7 +121,7 @@ function drawGameOver(){
   ctx.font='bold 46px monospace';ctx.fillStyle='#ff3344';ctx.shadowBlur=30;ctx.shadowColor='#ff0022';ctx.fillText('GAME OVER',W/2,H/2-100);
   ctx.font='18px monospace';ctx.fillStyle='#ffffff';ctx.shadowBlur=8;
   ctx.fillText(`SKOR: ${score.toLocaleString()}`,W/2,H/2-55);
-  ctx.fillText(`OMBAK: ${Math.min(wave,MAX_WAVE)} / ${MAX_WAVE}`,W/2,H/2-28);
+  ctx.fillText(`STAGE ${stage}  |  OMBAK: ${Math.min(wave,MAX_WAVE)} / ${MAX_WAVE}`,W/2,H/2-28);
   ctx.fillText(`LEVEL: ${player.level}  |  PROJEK: ×${player.projectiles}  |  LASER: ${player.laserLevel>0?'Lv'+player.laserLevel:'Tiada'}`,W/2,H/2+2);
   const blink=Math.floor(frame/28)%2;
   ctx.font='bold 15px monospace';ctx.fillStyle=blink?'#ffffff':'#444';ctx.shadowBlur=blink?12:0;ctx.fillText('[ CLICK  atau  ENTER  untuk  CUBA SEMULA ]',W/2,H/2+75);
@@ -140,4 +141,30 @@ function drawVictory(){
   const blink=Math.floor(frame/28)%2;
   ctx.font='bold 14px monospace';ctx.fillStyle=blink?'#00ffcc':'#336655';ctx.shadowBlur=blink?14:0;ctx.shadowColor='#00ffcc';ctx.fillText('[ CLICK  atau  ENTER  untuk  MAIN SEMULA ]',W/2,H/2+80);
   ctx.textAlign='left';
+}
+
+// ── STAGE CLEAR ──
+function drawStageClear(){
+  const pct=Math.min(1,stageClearTimer/240); // 4-second fade
+  ctx.fillStyle=`rgba(0,5,20,${.88*pct})`;ctx.fillRect(0,0,W,H);
+  ctx.textAlign='center';
+  const hue=(frame*2)%360;
+  ctx.font='bold 20px monospace';ctx.fillStyle=`hsl(${hue},100%,65%)`;ctx.shadowBlur=20;ctx.shadowColor=`hsl(${hue},100%,65%)`;
+  ctx.fillText(`✦  STAGE ${stage-1}  CLEARED  ✦`,W/2,H/2-130);
+  ctx.font='bold 48px monospace';ctx.fillStyle='#ffffff';ctx.shadowColor='#00ffcc';ctx.shadowBlur=40;
+  ctx.fillText(`STAGE ${stage}`,W/2,H/2-70);
+  ctx.font='13px monospace';ctx.shadowBlur=0;ctx.fillStyle='rgba(200,255,240,.7)';
+  const sm=Math.pow(3,stage-1).toFixed(0);
+  const sp=(Math.pow(1.5,stage-1)*100).toFixed(0);
+  ctx.fillText(`Musuh: ${sm}× HP  •  ${sp}% speed`,W/2,H/2-20);
+  if(stage>=2) ctx.fillText('⚡ Chain Lightning tersedia!',W/2,H/2+8);
+  if(stage>=3) ctx.fillText('🔵 Orbit Drone tersedia!',W/2,H/2+26);
+  if(stage>=4) ctx.fillText('💣 Nova Bomb tersedia!',W/2,H/2+44);
+  if(stage>=5) ctx.fillText('🔮 Void Singularity tersedia!',W/2,H/2+62);
+  ctx.fillStyle='rgba(200,255,240,.5)';
+  ctx.fillText(`Skor: ${score.toLocaleString()}`,W/2,H/2+90);
+  const remain=Math.max(0,Math.ceil((240-stageClearTimer)/60));
+  ctx.fillStyle='rgba(150,200,255,.5)';
+  ctx.fillText(`Sambung dalam ${remain}s...`,W/2,H/2+116);
+  ctx.textAlign='left';ctx.shadowBlur=0;
 }

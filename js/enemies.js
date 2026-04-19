@@ -9,9 +9,12 @@ const ETYPES={
 class Enemy{
   constructor(x,y,type){
     this.x=x;this.y=y;this.type=type;
-    const d=ETYPES[type];const ws=1+(wave-1)*.18;
-    this.hp=this.maxHp=Math.floor(d.hp*ws);
-    this.w=d.w;this.h=d.h;this.sp=d.sp;this.sc=d.sc;this.col=d.col;this.drop=d.drop;
+    const d=ETYPES[type];
+    const ws=1+(wave-1)*.18;
+    const sm=Math.pow(3,stage-1);          // stat ×3 per stage
+    const speedM=Math.pow(1.5,stage-1);    // speed ×1.5 per stage
+    this.hp=this.maxHp=Math.floor(d.hp*ws*sm);
+    this.w=d.w;this.h=d.h;this.sp=d.sp*speedM;this.sc=Math.floor(d.sc*sm);this.col=d.col;this.drop=d.drop;
     this.ft=d.ft+Math.random()*40;this.t=0;this.xBase=x;this.dead=false;
   }
   update(){

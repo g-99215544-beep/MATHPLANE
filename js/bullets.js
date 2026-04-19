@@ -3,24 +3,42 @@ class PBullet{
     this.x=x;this.y=y;this.vx=vx;this.vy=vy;
     this.w=owner.pierce?7:4;this.h=14;
     this.dmg=owner.dmg;this.pierce=owner.pierce;
-    this.homing=owner.homing;this.explosive=owner.explosive;
-    this.dead=false;this.hits=new Set();
+    this.homingLevel=owner.homingLevel||0;this.homing=this.homingLevel>0||(owner.homing||false);
+    this.explosive=owner.explosive;
+    this.dead=false;this.hits=new Set();this.age=0;
   }
   update(){
-    if(this.homing&&enemies.length>0){
+    this.age++;
+    if(this.homing){
+      // turn rate and speed scale with homingLevel (legacy homing treated as lv1)
+      const lv=this.homingLevel||1;
+      const TURN=[0,.4,.7,1.1,1.7,3.0];
+      const SPD= [0,11,12,13,14,15];
       let ne=null,nd=9e9;
       enemies.forEach(e=>{const d=Math.hypot(e.x-this.x,e.y-this.y);if(d<nd){nd=d;ne=e;}});
-      if(ne){const a=Math.atan2(ne.y-this.y,ne.x-this.x);this.vx+=Math.cos(a)*.6;this.vy+=Math.sin(a)*.6;const sp=Math.hypot(this.vx,this.vy);this.vx=this.vx/sp*13;this.vy=this.vy/sp*13;}
+      if(bossRef&&!bossRef.entering){const d=Math.hypot(bossRef.x-this.x,bossRef.y-this.y);if(d<nd)ne=bossRef;}
+      if(ne){
+        const a=Math.atan2(ne.y-this.y,ne.x-this.x);
+        this.vx+=Math.cos(a)*TURN[lv]; this.vy+=Math.sin(a)*TURN[lv];
+        const sp=Math.hypot(this.vx,this.vy);
+        this.vx=this.vx/sp*SPD[lv]; this.vy=this.vy/sp*SPD[lv];
+      }
     }
     this.x+=this.vx;this.y+=this.vy;
-    if(this.y<-20||this.x<-20||this.x>W+20) this.dead=true;
+    // lv5 homing bullets get a longer leash (can reverse back on-screen)
+    const yBound=this.homingLevel>=5?300:20;
+    if(this.y<-yBound||this.y>H+20||this.x<-20||this.x>W+20) this.dead=true;
+    if(this.homingLevel>=5&&this.age>240) this.dead=true; // safety timeout
   }
   draw(){
     ctx.save();ctx.shadowBlur=10;ctx.translate(this.x,this.y);
     if(this.homing){
       ctx.rotate(Math.atan2(this.vy,this.vx)+Math.PI/2);
-      ctx.shadowColor='#ff44ff';ctx.fillStyle='#ff44ff';
-      ctx.beginPath();ctx.moveTo(0,-8);ctx.lineTo(-3,8);ctx.lineTo(3,8);ctx.closePath();ctx.fill();
+      const lv=this.homingLevel||1;
+      const col=lv>=5?'#00eeff':lv>=3?'#ff88ff':'#ff44ff';
+      const sz=6+lv*0.8;
+      ctx.shadowColor=col;ctx.fillStyle=col;
+      ctx.beginPath();ctx.moveTo(0,-sz);ctx.lineTo(-sz*.45,sz);ctx.lineTo(sz*.45,sz);ctx.closePath();ctx.fill();
     } else if(this.pierce){
       ctx.shadowColor='#ffff00';ctx.fillStyle='#ffff44';ctx.fillRect(-3,-10,6,20);
     } else {

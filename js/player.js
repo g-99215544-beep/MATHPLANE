@@ -6,7 +6,7 @@ class Player{
     this.fireRate=18;this.ft=0;
     this.dmg=10;this.shield=0;this.invt=0;
     this.projectiles=1;
-    this.pierce=false;this.homing=false;this.explosive=false;
+    this.pierce=false;this.homing=false;this.homingLevel=0;this.explosive=false;
     this.laserLevel=0;
     this.laserFt=0;this.laserRate=75;
     this.chainLightningLevel=0; this.chainLightningFt=0; this.chainLightningRate=80;

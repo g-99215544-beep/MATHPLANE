@@ -1,7 +1,8 @@
 class Boss{
   constructor(){
     this.x=W/2;this.y=-100;this.w=110;this.h=90;
-    this.hp=this.maxHp=1200;this.dead=false;this.phase=1;this.t=0;this.ft=0;this.pt=0;this.entering=true;this.victoryTriggered=false;
+    const baseHp=Math.floor(6000*Math.pow(3,stage-1));
+    this.hp=this.maxHp=baseHp;this.dead=false;this.phase=1;this.t=0;this.ft=0;this.pt=0;this.entering=true;this.victoryTriggered=false;
   }
   update(){
     this.t++;
@@ -12,7 +13,7 @@ class Boss{
     if(this.hp<=0&&!this.victoryTriggered){
       this.victoryTriggered=true;this.dead=true;score+=8000;
       burst(this.x,this.y,'#ff00ff',80);burst(this.x,this.y,'#ffaa00',60);burst(this.x,this.y,'#fff',50);snd('boss');
-      setTimeout(()=>{state=ST.VICTORY;snd('victory');},1800);
+      setTimeout(()=>nextStage(),1800);
     }
   }
   fire(){
